@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifTT Technical Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer's technical write-up, calm and exact
+   IDEA an architect's monograph of one machine: the research loop drawn as a precise plan
+   PICTURE the closed loop, five stations on one bold route with a token travelling it
+   COLOUR white / black, concrete planes, safety yellow on the one live element; night #1a1a19
+   TYPE Hanken Grotesk throughout, JetBrains Mono only inside the terminal and code
+   LAYOUT laptop: title band then full-width loop; below, text beside its demo; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe7);--mute:light-dark(#55554f,#a9a8a1);--plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#efefec,#222220);--line:light-dark(#111111,#ecebe7);--y:#ffe600;--ok:light-dark(#0d7a3e,#4cc77f);--warn:light-dark(#a15c00,#f0a540);--bad:light-dark(#b3261e,#ff6b5e);--term:#0f0f0e;--tink:#e8e6df}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:18px 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:19px;color:var(--ink);max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:13.5px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border-top:1.5px solid var(--line);margin-top:22px}
+.facts div{padding:12px 16px 4px 0}
+.facts b{display:block;font-size:clamp(24px,3vw,32px);font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.fig{position:relative;min-height:380px;background:var(--plane2);border:1px solid var(--plane)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--plane2);stroke-width:4px;font-family:"Hanken Grotesk",sans-serif}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.cols,.cols.even{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--plane2)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--plane)}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:26px;height:26px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600}
+/* terminal */
+.term{background:var(--term);color:var(--tink);border-radius:8px;overflow:hidden;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.tbar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1d1d1b;border-bottom:1px solid #2c2c29;font-size:12.5px;color:#a9a8a1;flex-wrap:wrap}
+.tbar b{color:var(--y);font-weight:500}
+.tbar .sp{flex:1}
+.tbody{padding:14px 16px;height:470px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.t-u{color:#fff}.t-tool{color:#8fd3ff}.t-th{color:#b9b6ab;font-style:italic}.t-ok{color:#4cc77f}.t-w{color:#f0a540}.t-bad{color:#ff6b5e}.t-y{color:var(--y)}.t-dim{color:#7c7b75}
+.cursor{display:inline-block;width:8px;height:15px;background:var(--y);vertical-align:-2px}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:1.5px solid #4a4a46;background:transparent;color:#ecebe7;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--y)}button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+/* dashboard */
+.dash{border:1px solid var(--plane);background:var(--bg)}
+.dhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;padding:14px 16px;border-bottom:1px solid var(--plane)}
+.dhead h3{margin:0;font-size:17px}
+.dgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dpanel{padding:14px 16px;border-bottom:1px solid var(--plane)}
+.dgrid .dpanel:first-child{border-right:1px solid var(--plane)}
+@media(max-width:760px){.dgrid .dpanel:first-child{border-right:0}}
+.dpanel h4{margin:0 0 10px;font-size:14.5px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 5.2em 4.6em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.row .nm{overflow-wrap:anywhere}
+.track{position:relative;height:16px;background:linear-gradient(var(--plane),var(--plane)) 50% 50%/1px 100% no-repeat}
+.ci{position:absolute;top:7px;height:2px;background:var(--mute)}
+.pt{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink)}
+.v{font-size:12px;font-weight:600;padding:2px 6px;border-radius:3px;text-align:center;white-space:nowrap}
+.v.s{background:var(--y);color:#111}.v.w{border:1px solid var(--warn);color:var(--warn)}.v.n{border:1px solid var(--plane);color:var(--mute)}.v.l{background:var(--bad);color:#fff}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.bar{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.bar i{display:block;height:12px;background:var(--ink)}
+.bar:first-of-type i{background:var(--y);outline:1px solid #111}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--plane);vertical-align:top}
+th{font-weight:600}
+.scroll{overflow-x:auto}
+code{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:var(--plane2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+footer{border-top:1.5px solid var(--line)}
+footer a{color:var(--ink)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 4.6em;}.row .lift{display:none}.tbody{height:420px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.tok{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>LifTT: an LLM that runs feature discovery like an analyst</h1>
+    <p class="lead">A model-agnostic platform in which an LLM directs the feature-engineering search over a large data warehouse, and every candidate it proposes is benchmarked automatically against production models. The whole loop runs on-premise on self-hosted models.</p>
+  </div>
+  <div class="fig" id="loopfig" role="img" aria-label="The LifTT research loop: playbooks guide the analyst agent, which sources data, sends candidates to the benchmark engine, records results in the ledger and dashboards, and reads them back to plan the next round."><svg id="loop"></svg></div>
+  <div class="facts">
+    <div><b>100K+</b><span class="mute">candidate features in the search space</span></div>
+    <div><b>Any LLM, any model</b><span class="mute">OpenAI-compatible endpoint; any tabular target</span></div>
+    <div><b>Closed loop</b><span class="mute">on-premise, self-hosted; data never leaves the servers</span></div>
+    <div><b>4 verdicts</b><span class="mute">strong, weak, none or leak, per candidate and target</span></div>
+  </div>
+</div></header>
+
+<section class="band alt"><div class="wrap cols">
+  <div>
+    <h2>The agent reasons; the platform keeps it honest</h2>
+    <p>Feature engineering on a big warehouse is a search problem: thousands of tables, far more candidate features than a team can test by hand. LifTT hands the search to an LLM and keeps the judgement statistical.</p>
+    <ol class="steps">
+      <li><b>Read the evidence.</b> The agent queries the results ledger: what has been tried, what lifted which target, which hypotheses are still open.</li>
+      <li><b>Form a hypothesis.</b> It picks the next data source worth testing and explains why, in plain language, in the catalog.</li>
+      <li><b>Source the data.</b> It turns raw warehouse tables into a ready-to-run source behind guardrails: read-only access, schema validation and a live compile check. Failures return to the model with a fix-it hint, and it corrects itself.</li>
+      <li><b>Benchmark.</b> It queues the source; the engine measures lift on every target and returns a verdict with confidence intervals.</li>
+      <li><b>Plan the next round.</b> It reads the verdicts and dashboards, updates its open hypotheses and goes again.</li>
+    </ol>
+    <p class="small" style="margin-top:12px">The agent's behaviour lives in markdown playbooks, so changing the research strategy means editing a document, not code.</p>
+  </div>
+  <div>
+    <div class="term" aria-label="Demo terminal session">
+      <div class="tbar"><b>opencode</b><span>session: research-loop</span><span>model: local / openai-compatible</span><span class="sp"></span><button id="replay" type="button">Replay session</button></div>
+      <div class="tbody" id="tbody"></div>
+    </div>
+    <p class="small" style="margin-top:8px">Demo session. Source, feature and target names and all numbers are synthetic.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Every candidate gets the same benchmark</h2>
+  <div class="dash" aria-label="Demo benchmark dashboard">
+    <div class="dhead"><h3>Run 2026-11-24 · src_activity_velocity</h3><span class="small">baseline: production model per target · 3 seeds · 2,000 paired-bootstrap resamples</span></div>
+    <div class="dgrid">
+      <div class="dpanel"><h4>Lift over baseline, AUC points (95% CI)</h4><div id="forest"></div><p class="small" style="margin:8px 0 0">Dot = mean lift across seeds; line = paired-bootstrap interval. Zero is the production baseline.</p></div>
+      <div class="dpanel"><h4>Top new features by mean |SHAP|, target_A</h4><div id="shap"></div></div>
+    </div>
+    <div class="dpanel" style="border-bottom:0"><h4>Leakage checks</h4><div class="scroll"><table>
+      <thead><tr><th>Feature</th><th>Check</th><th>Result</th></tr></thead>
+      <tbody id="leak"></tbody></table></div></div>
+  </div>
+  <p class="small" style="margin-top:8px">Demo dashboard with synthetic data. One report like this is generated for every run.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap cols even">
+  <div>
+    <h2>How a verdict is earned</h2>
+    <p>A feature only counts if it beats the model already in production, on the same split, across seeds.</p>
+    <h3>Lift, not just accuracy</h3>
+    <p>Each source is joined to the shared base table and the target model is retrained with and without it, on three seeds. Lift is the paired difference in the target metric against the production baseline.</p>
+    <h3>Intervals, not anecdotes</h3>
+    <p>Paired-bootstrap resampling of the evaluation set gives a confidence interval for every lift. The verdict follows the interval: <b>strong</b> when it clears zero by a margin, <b>weak</b> when it clears zero narrowly, <b>none</b> when it straddles zero.</p>
+    <h3>Leakage is a verdict of its own</h3>
+    <p>Implausibly large gains, features dated after the label window and near-perfect single-feature separation are flagged automatically and marked <b>leak</b>, so the agent learns to avoid that pattern.</p>
+  </div>
+  <div>
+    <h2>Built for an agent, not a person</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Design choice</th><th>Why it matters to the agent</th></tr></thead>
+      <tbody>
+        <tr><td>JSON output on every command</td><td>Results are parsed, not scraped from prose.</td></tr>
+        <tr><td>Fix-it error hints</td><td>Each failure says what to change, so the model can self-correct in one turn.</td></tr>
+        <tr><td>Queryable results ledger</td><td>Every run is stored; the agent plans from evidence instead of memory.</td></tr>
+        <tr><td>Markdown playbooks</td><td>Strategy and rules are versioned documents the agent reads at start.</td></tr>
+        <tr><td>Model-agnostic endpoint</td><td>Swap the LLM without touching the platform; compare models on the same loop.</td></tr>
+        <tr><td>Single-pass base table</td><td>The multi-million-row base table is read once (about 12 minutes) and shared across all targets.</td></tr>
+        <tr><td>On-premise, closed loop</td><td>Models are self-hosted next to the warehouse; customer data never leaves the servers.</td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Utku Baran Kapısız</b>, data scientist. <a href="https://www.linkedin.com/in/ubkapisiz">linkedin.com/in/ubkapisiz</a> · <a href="https://github.com/UtkuBaranKapisiz">github.com/UtkuBaranKapisiz</a></p>
+  <p class="small">This page describes the architecture of an internal system. It contains no company data: every name and number in the demos is synthetic.</p>
+</div></footer>
+
+<script>
+{
+const S=[
+ ["dim","$ opencode --playbook playbooks/research_loop.md"],
+ ["dim","loaded playbooks: research_loop.md, guardrails.md, verdicts.md"],
+ ["u","> Continue the feature search. Budget: 3 new sources this round."],
+ ["tool","● ledger.query --top 5 --by lift --open-hypotheses"],
+ ["dim",'  {"best":"src_interaction_recency","target_A":"+0.62 [0.31, 0.94] strong","open":["H7 activity velocity","H9 category mix"]}'],
+ ["th","  Recency already carries most of the short-term signal. H7: the rate of change of activity, not its level, should add information for target_A that recency cannot."],
+ ["tool","● catalog.add src_activity_velocity --keys entity_id --windows 30d,90d"],
+ ["dim","  rationale: tests H7; complements src_interaction_recency"],
+ ["tool","● source.validate src_activity_velocity"],
+ ["ok","  ✓ read-only   ✓ schema   ✗ compile"],
+ ["w",'  hint: column "event_ts" is ambiguous; qualify it with the events alias'],
+ ["th","  Fixing the join alias and re-validating."],
+ ["ok","  ✓ read-only   ✓ schema   ✓ compile   rows: 2,914,306"],
+ ["tool","● bench.queue src_activity_velocity --targets target_A,target_B,target_C --seeds 3"],
+ ["dim","  base table cached · retraining 9 models ████████████████████ 9/9"],
+ ["dim",'  {"target_A":{"lift":0.84,"ci":[0.51,1.17],"verdict":"strong"},'],
+ ["dim",'   "target_B":{"lift":0.21,"ci":[0.04,0.39],"verdict":"weak"},'],
+ ["dim",'   "target_C":{"lift":0.06,"ci":[-0.12,0.25],"verdict":"none"}}'],
+ ["bad","  ⚑ leakage: feat_last_event_gap_post computed after the label window → leak, excluded"],
+ ["y","  dashboard → runs/2026-11-24_src_activity_velocity/report.html"],
+ ["th","  H7 confirmed for target_A, marginal for target_B. Next: H9 category mix, and an interaction of velocity with tenure band. Dropping post-label gap features from the template."],
+ ["tool","● ledger.note H7 confirmed; template rule added: no post-label timestamps"],
+ ["u","> _"]
+];
+const cls={dim:"t-dim",u:"t-u",tool:"t-tool",th:"t-th",ok:"t-ok",w:"t-w",bad:"t-bad",y:"t-y"};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tb=document.getElementById("tbody");
+const line=([k,t])=>k==="u"&&t==="> _"?`<span class="t-u">&gt; </span><span class="cursor"></span>`:`<span class="${cls[k]}">${esc(t)}</span>`;
+const full=()=>{tb.innerHTML=S.map(line).join("\n");};
+full();
+let timer=null;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.getElementById("replay").addEventListener("click",()=>{
+  if(reduce){full();return;}
+  clearInterval(timer);let i=0;tb.innerHTML="";
+  timer=setInterval(()=>{tb.innerHTML=S.slice(0,++i).map(line).join("\n");tb.scrollTop=tb.scrollHeight;if(i>=S.length)clearInterval(timer);},420);
+});
+
+/* forest plot rows */
+const F=[
+ ["target_A",0.84,0.51,1.17,"strong"],
+ ["target_B",0.21,0.04,0.39,"weak"],
+ ["target_C",0.06,-0.12,0.25,"none"],
+ ["target_D",3.90,3.40,4.30,"leak"]
+];
+const lo=-0.5,hi=4.5,pos=x=>((x-lo)/(hi-lo)*100).toFixed(2);
+const vc={strong:"s",weak:"w",none:"n",leak:"l"};
+document.getElementById("forest").innerHTML=F.map(([n,m,a,b,v])=>`<div class="row"><span class="nm">${n}</span><span class="track" style="background-position:${pos(0)}% 50%"><span class="ci" style="left:${pos(a)}%;width:${(pos(b)-pos(a)).toFixed(2)}%"></span><span class="pt" style="left:${pos(m)}%"></span></span><span class="num lift">${m>0?"+":""}${m.toFixed(2)}</span><span class="v ${vc[v]}">${v}</span></div>`).join("");
+
+const H=[["activity_velocity_30d",0.142],["activity_velocity_90d",0.097],["velocity_ratio_30_90",0.071],["active_days_30d",0.038],["velocity_x_tenure_band",0.022]];
+const mx=H[0][1];
+document.getElementById("shap").innerHTML=H.map(([n,v])=>`<div class="bar"><span class="nm" style="overflow-wrap:anywhere">${n}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="num">${v.toFixed(3)}</span></div>`).join("");
+
+const L=[["feat_last_event_gap_post","timestamp after label window","leak, excluded"],["activity_velocity_30d","single-feature AUC ceiling (0.61)","pass"],["velocity_ratio_30_90","lift vs. plausibility bound","pass"]];
+document.getElementById("leak").innerHTML=L.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${r[2].startsWith("leak")?'<span class="v l">'+esc(r[2])+'</span>':esc(r[2])}</td></tr>`).join("");
+
+/* loop diagram */
+const s=document.getElementById("loop");
+const st=[["Playbooks","strategy in markdown"],["Analyst agent","reasons, forms hypotheses"],["Data sourcing","guardrailed, self-correcting"],["Benchmark engine","lift, intervals, leakage"],["Ledger + dashboards","every run, queryable"]];
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,narrow=W<620;
+  const cx=W/2,cy=H/2,rx=narrow?W*0.32:W*0.36,ry=H*0.33;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/st.length;
+  const P=st.map((_,i)=>[cx+rx*Math.cos(ang(i)),cy+ry*Math.sin(ang(i))]);
+  const path=`M ${cx} ${cy-ry} A ${rx} ${ry} 0 1 1 ${cx-0.01} ${cy-ry} Z`;
+  const bw=narrow?118:168,bh=narrow?46:54;
+  let g=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+  g+=`<path id="route" d="${path}" fill="none" stroke="none"/>`;
+  g+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="${narrow?15:18}" font-weight="600" fill="var(--ink)">on-premise</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="${narrow?13:14}" fill="var(--mute)">closed loop</text>`;
+  P.forEach(([x,y],i)=>{
+    const live=i===1;
+    g+=`<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" fill="${live?"#ffe600":"var(--bg)"}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    g+=`<text x="${x}" y="${y-(narrow?2:4)}" text-anchor="middle" font-size="${narrow?13:15}" font-weight="600" fill="${live?"#111":"var(--ink)"}" style="${live?"stroke:#ffe600":""}">${st[i][0]}</text>`;
+    if(!narrow)g+=`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" fill="${live?"#111":"var(--mute)"}" style="${live?"stroke:#ffe600":""}">${st[i][1]}</text>`;
+  });
+  g+=`<circle class="tok" r="7" fill="#ffe600" stroke="#111" stroke-width="1.5"><animateMotion dur="9s" repeatCount="indefinite"><mpath href="#route"/></animateMotion></circle>`;
+  s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>
