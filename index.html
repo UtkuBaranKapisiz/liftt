@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: an engineer's technical write-up, calm and exact
-   IDEA an architect's monograph of one machine: the research loop drawn as a precise plan
-   PICTURE the closed loop, five stations on one bold route with a token travelling it
+   IDEA an architect's monograph of one machine: the evaluation pipeline drawn as a precise plan
+   PICTURE the run cycle, five stations on one bold route with a token travelling it
    COLOUR white / black, concrete planes, safety yellow on the one live element; night #1a1a19
    TYPE Hanken Grotesk throughout, JetBrains Mono only inside the terminal and code
-   LAYOUT laptop: title band then full-width loop; below, text beside its demo; phone: stacked */
+   LAYOUT laptop: title band then full-width cycle; below, text beside its demo; phone: stacked */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ecebe7);--mute:light-dark(#55554f,#a9a8a1);--plane:light-dark(#d8d8d4,#2a2a28);--plane2:light-dark(#efefec,#222220);--line:light-dark(#111111,#ecebe7);--y:#ffe600;--ok:light-dark(#0d7a3e,#4cc77f);--warn:light-dark(#a15c00,#f0a540);--bad:light-dark(#b3261e,#ff6b5e);--term:#0f0f0e;--tink:#e8e6df}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -61,13 +61,13 @@ button:hover{border-color:var(--y)}button:focus-visible{outline:2px solid var(--
 .dgrid .dpanel:first-child{border-right:1px solid var(--plane)}
 @media(max-width:760px){.dgrid .dpanel:first-child{border-right:0}}
 .dpanel h4{margin:0 0 10px;font-size:14.5px;font-weight:600}
-.row{display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 5.2em 4.6em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.row{display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 5.2em 5.6em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
 .row .nm{overflow-wrap:anywhere}
 .track{position:relative;height:16px;background:linear-gradient(var(--plane),var(--plane)) 50% 50%/1px 100% no-repeat}
 .ci{position:absolute;top:7px;height:2px;background:var(--mute)}
 .pt{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink)}
 .v{font-size:12px;font-weight:600;padding:2px 6px;border-radius:3px;text-align:center;white-space:nowrap}
-.v.s{background:var(--y);color:#111}.v.w{border:1px solid var(--warn);color:var(--warn)}.v.n{border:1px solid var(--plane);color:var(--mute)}.v.l{background:var(--bad);color:#fff}
+.v.s{background:var(--y);color:#111}.v.w{border:1px solid var(--warn);color:var(--warn)}.v.n{border:1px solid var(--plane);color:var(--mute)}.v.g{border:1px solid var(--bad);color:var(--bad)}.v.l{background:var(--bad);color:#fff}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .bar{display:grid;grid-template-columns:minmax(8em,12em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
 .bar i{display:block;height:12px;background:var(--ink)}
@@ -79,7 +79,7 @@ th{font-weight:600}
 code{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:var(--plane2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 footer{border-top:1.5px solid var(--line)}
 footer a{color:var(--ink)}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 4.6em;}.row .lift{display:none}.tbody{height:420px;font-size:12.5px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 5.6em;}.row .lift{display:none}.tbody{height:420px;font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){.tok{display:none}}
 </style>
 </head>
@@ -87,50 +87,49 @@ footer a{color:var(--ink)}
 
 <header class="band"><div class="wrap hero">
   <div>
-    <h1>LifTT: an LLM that runs feature discovery like an analyst</h1>
-    <p class="lead">A model-agnostic platform in which an LLM directs the feature-engineering search over a large data warehouse, and every candidate it proposes is benchmarked automatically against production models. The whole loop runs on-premise on self-hosted models.</p>
+    <h1>LifTT: which warehouse tables actually make production models better?</h1>
+    <p class="lead">A data source discovery and feature evaluation platform. It measures the performance uplift each data-warehouse source adds to production models, judges it with paired-bootstrap confidence intervals and automatic leakage guards, and keeps its own source catalog up to date with an LLM that works from metadata only.</p>
   </div>
-  <div class="fig" id="loopfig" role="img" aria-label="The LifTT research loop: playbooks guide the analyst agent, which sources data, sends candidates to the benchmark engine, records results in the ledger and dashboards, and reads them back to plan the next round."><svg id="loop"></svg></div>
+  <div class="fig" id="loopfig" role="img" aria-label="The LifTT run cycle: the catalog describes warehouse tables from metadata, profiling and screening filter sources cheaply, confirmation retrains against the baseline, and the results ledger feeds the next run."><svg id="loop"></svg></div>
   <div class="facts">
-    <div><b>100K+</b><span class="mute">candidate features in the search space</span></div>
-    <div><b>Any LLM, any model</b><span class="mute">OpenAI-compatible endpoint; any tabular target</span></div>
-    <div><b>Closed loop</b><span class="mute">on-premise, self-hosted; data never leaves the servers</span></div>
-    <div><b>4 verdicts</b><span class="mute">strong, weak, none or leak, per candidate and target</span></div>
+    <div><b>Hundreds of tables</b><span class="mute">evaluated against production models</span></div>
+    <div><b>ΔAUC ± 95% CI</b><span class="mute">paired bootstrap over 3 seeds, per source and target</span></div>
+    <div><b>3,000+ tables</b><span class="mute">documented in an LLM-drafted catalog</span></div>
+    <div><b>Metadata only</b><span class="mute">the LLM never sees a customer row</span></div>
   </div>
 </div></header>
 
 <section class="band alt"><div class="wrap cols">
   <div>
-    <h2>The agent reasons; the platform keeps it honest</h2>
-    <p>Feature engineering on a big warehouse is a search problem: thousands of tables, far more candidate features than a team can test by hand. LifTT hands the search to an LLM and keeps the judgement statistical.</p>
+    <h2>From a raw warehouse table to a verdict</h2>
+    <p>A large warehouse has far more tables than a team can test by hand, and most of them add nothing to a model that is already in production. LifTT answers one question for each table: does it make the model measurably better?</p>
     <ol class="steps">
-      <li><b>Read the evidence.</b> The agent queries the results ledger: what has been tried, what lifted which target, which hypotheses are still open.</li>
-      <li><b>Form a hypothesis.</b> It picks the next data source worth testing and explains why, in plain language, in the catalog.</li>
-      <li><b>Source the data.</b> It turns raw warehouse tables into a ready-to-run source behind guardrails: read-only access, schema validation and a live compile check. Failures return to the model with a fix-it hint, and it corrects itself.</li>
-      <li><b>Benchmark.</b> It queues the source; the engine measures lift on every target and returns a verdict with confidence intervals.</li>
-      <li><b>Plan the next round.</b> It reads the verdicts and dashboards, updates its open hypotheses and goes again.</li>
+      <li><b>Catalog.</b> Metadata scans and aggregate-only profiling document every table: granularity, time column, join key, lag. A local LLM drafts the source definition from that metadata; its SQL is checked and compiled before anything runs.</li>
+      <li><b>Profile.</b> Coverage, freshness and distributions are measured with aggregates, on the fixed population of each target.</li>
+      <li><b>Screen.</b> Cheap univariate checks and boosting from the baseline scores discard weak sources in seconds or minutes.</li>
+      <li><b>Confirm.</b> Only promising sources get the full retrain against the baseline, over three seeds, with a paired-bootstrap interval on ΔAUC and SHAP explanations.</li>
+      <li><b>Record.</b> Every verdict lands in a results ledger with an auto-generated dashboard. Cached by content, so the next run rebuilds only sources that changed.</li>
     </ol>
-    <p class="small" style="margin-top:12px">The agent's behaviour lives in markdown playbooks, so changing the research strategy means editing a document, not code.</p>
   </div>
   <div>
     <div class="term" aria-label="Demo terminal session">
-      <div class="tbar"><b>opencode</b><span>session: research-loop</span><span>model: local / openai-compatible</span><span class="sp"></span><button id="replay" type="button">Replay session</button></div>
+      <div class="tbar"><b>liftt</b><span>workspace: demo</span><span>llm: local / openai-compatible</span><span class="sp"></span><button id="replay" type="button">Replay session</button></div>
       <div class="tbody" id="tbody"></div>
     </div>
-    <p class="small" style="margin-top:8px">Demo session. Source, feature and target names and all numbers are synthetic.</p>
+    <p class="small" style="margin-top:8px">Demo session from the synthetic demo workspace. Table, feature and target names and all numbers are synthetic.</p>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Every candidate gets the same benchmark</h2>
+  <h2>Every source gets the same benchmark</h2>
   <div class="dash" aria-label="Demo benchmark dashboard">
-    <div class="dhead"><h3>Run 2026-11-24 · src_activity_velocity</h3><span class="small">baseline: production model per target · 3 seeds · 2,000 paired-bootstrap resamples</span></div>
+    <div class="dhead"><h3>Run 2026-11-24 · src_activity_velocity</h3><span class="small">baseline: production model per target · fixed population · 3 seeds · paired-bootstrap 95% CI</span></div>
     <div class="dgrid">
-      <div class="dpanel"><h4>Lift over baseline, AUC points (95% CI)</h4><div id="forest"></div><p class="small" style="margin:8px 0 0">Dot = mean lift across seeds; line = paired-bootstrap interval. Zero is the production baseline.</p></div>
+      <div class="dpanel"><h4>ΔAUC over baseline, points (95% CI)</h4><div id="forest"></div><p class="small" style="margin:8px 0 0">Dot = mean lift across seeds; line = paired-bootstrap interval. Zero is the production baseline.</p></div>
       <div class="dpanel"><h4>Top new features by mean |SHAP|, target_A</h4><div id="shap"></div></div>
     </div>
-    <div class="dpanel" style="border-bottom:0"><h4>Leakage checks</h4><div class="scroll"><table>
-      <thead><tr><th>Feature</th><th>Check</th><th>Result</th></tr></thead>
+    <div class="dpanel" style="border-bottom:0"><h4>Leakage guards</h4><div class="scroll"><table>
+      <thead><tr><th>Feature</th><th>Rule</th><th>Result</th></tr></thead>
       <tbody id="leak"></tbody></table></div></div>
   </div>
   <p class="small" style="margin-top:8px">Demo dashboard with synthetic data. One report like this is generated for every run.</p>
@@ -139,26 +138,28 @@ footer a{color:var(--ink)}
 <section class="band alt"><div class="wrap cols even">
   <div>
     <h2>How a verdict is earned</h2>
-    <p>A feature only counts if it beats the model already in production, on the same split, across seeds.</p>
-    <h3>Lift, not just accuracy</h3>
-    <p>Each source is joined to the shared base table and the target model is retrained with and without it, on three seeds. Lift is the paired difference in the target metric against the production baseline.</p>
+    <p>A source only counts if it beats the model already in production, on the same population, across seeds.</p>
+    <h3>Marginal value, isolated</h3>
+    <p>Each source is tested on a fixed population per target against a gradient-boosted baseline and retrained over three seeds. The difference is the value that source adds on its own, not the noise of a new split.</p>
     <h3>Intervals, not anecdotes</h3>
-    <p>Paired-bootstrap resampling of the evaluation set gives a confidence interval for every lift. The verdict follows the interval: <b>strong</b> when it clears zero by a margin, <b>weak</b> when it clears zero narrowly, <b>none</b> when it straddles zero.</p>
-    <h3>Leakage is a verdict of its own</h3>
-    <p>Implausibly large gains, features dated after the label window and near-perfect single-feature separation are flagged automatically and marked <b>leak</b>, so the agent learns to avoid that pattern.</p>
+    <p>A paired bootstrap over the evaluation set gives a 95% confidence interval on ΔAUC. The verdict follows the interval: <b>strong</b>, <b>weak</b>, <b>none</b> or <b>negative</b>.</p>
+    <h3>Leakage stopped before it scores</h3>
+    <p>Point-in-time cutoffs make any row from after the label date an error, not a silent gain. A single feature that separates the target almost perfectly (univariate AUC ≥ 0.95) is flagged and removed.</p>
+    <h3>Features that carry the signal</h3>
+    <p>Alongside the platform, about 150 customer-journey features were engineered from five years of history: lifecycle reconstruction, channel behaviour, inflation-normalised pricing, need signals and seasonality. They became top drivers of a production model.</p>
   </div>
   <div>
-    <h2>Built for an agent, not a person</h2>
+    <h2>Built for big tables and long runs</h2>
     <div class="scroll"><table>
-      <thead><tr><th>Design choice</th><th>Why it matters to the agent</th></tr></thead>
+      <thead><tr><th>Design choice</th><th>What it buys</th></tr></thead>
       <tbody>
-        <tr><td>JSON output on every command</td><td>Results are parsed, not scraped from prose.</td></tr>
-        <tr><td>Fix-it error hints</td><td>Each failure says what to change, so the model can self-correct in one turn.</td></tr>
-        <tr><td>Queryable results ledger</td><td>Every run is stored; the agent plans from evidence instead of memory.</td></tr>
-        <tr><td>Markdown playbooks</td><td>Strategy and rules are versioned documents the agent reads at start.</td></tr>
-        <tr><td>Model-agnostic endpoint</td><td>Swap the LLM without touching the platform; compare models on the same loop.</td></tr>
-        <tr><td>Single-pass base table</td><td>The multi-million-row base table is read once (about 12 minutes) and shared across all targets.</td></tr>
-        <tr><td>On-premise, closed loop</td><td>Models are self-hosted next to the warehouse; customer data never leaves the servers.</td></tr>
+        <tr><td>Three-stage pipeline</td><td>Profile → screen → confirm: cheap checks first, so only promising sources pay for a full retrain.</td></tr>
+        <tr><td>Parallel warehouse reader</td><td>Splits a read into hash slices across sessions, checks row counts, downcasts types and filters to the population on the fly. Billion-row tables fit on a small-disk workstation, and each table is read once for every target.</td></tr>
+        <tr><td>Resumable job queue</td><td>Runs last days unattended and pick up where they stopped.</td></tr>
+        <tr><td>Results ledger, content-keyed cache</td><td>Every verdict is stored and queryable; only changed sources are rebuilt.</td></tr>
+        <tr><td>LLM-drafted catalog</td><td>A local LLM behind an OpenAI-compatible API turns metadata into source definitions; nothing it writes runs unchecked.</td></tr>
+        <tr><td>Privacy by design</td><td>The tooling and the LLM see only metadata and aggregates, never customer rows. Personal-data columns are blocked.</td></tr>
+        <tr><td>Air-gapped delivery</td><td>Shipped as a tested package with a synthetic demo workspace to an offline production environment.</td></tr>
       </tbody></table></div>
   </div>
 </div></section>
@@ -171,28 +172,27 @@ footer a{color:var(--ink)}
 <script>
 {
 const S=[
- ["dim","$ opencode --playbook playbooks/research_loop.md"],
- ["dim","loaded playbooks: research_loop.md, guardrails.md, verdicts.md"],
- ["u","> Continue the feature search. Budget: 3 new sources this round."],
- ["tool","● ledger.query --top 5 --by lift --open-hypotheses"],
- ["dim",'  {"best":"src_interaction_recency","target_A":"+0.62 [0.31, 0.94] strong","open":["H7 activity velocity","H9 category mix"]}'],
- ["th","  Recency already carries most of the short-term signal. H7: the rate of change of activity, not its level, should add information for target_A that recency cannot."],
- ["tool","● catalog.add src_activity_velocity --keys entity_id --windows 30d,90d"],
- ["dim","  rationale: tests H7; complements src_interaction_recency"],
- ["tool","● source.validate src_activity_velocity"],
- ["ok","  ✓ read-only   ✓ schema   ✗ compile"],
- ["w",'  hint: column "event_ts" is ambiguous; qualify it with the events alias'],
- ["th","  Fixing the join alias and re-validating."],
- ["ok","  ✓ read-only   ✓ schema   ✓ compile   rows: 2,914,306"],
- ["tool","● bench.queue src_activity_velocity --targets target_A,target_B,target_C --seeds 3"],
- ["dim","  base table cached · retraining 9 models ████████████████████ 9/9"],
- ["dim",'  {"target_A":{"lift":0.84,"ci":[0.51,1.17],"verdict":"strong"},'],
- ["dim",'   "target_B":{"lift":0.21,"ci":[0.04,0.39],"verdict":"weak"},'],
- ["dim",'   "target_C":{"lift":0.06,"ci":[-0.12,0.25],"verdict":"none"}}'],
- ["bad","  ⚑ leakage: feat_last_event_gap_post computed after the label window → leak, excluded"],
- ["y","  dashboard → runs/2026-11-24_src_activity_velocity/report.html"],
- ["th","  H7 confirmed for target_A, marginal for target_B. Next: H9 category mix, and an interaction of velocity with tenure band. Dropping post-label gap features from the template."],
- ["tool","● ledger.note H7 confirmed; template rule added: no post-label timestamps"],
+ ["dim","$ liftt catalog draft --schema DEMO_DW --tables 40"],
+ ["dim","  metadata scan + aggregate-only profile · llm: local (openai-compatible)"],
+ ["tool","● catalog.draft src_activity_velocity"],
+ ["dim",'  {"grain":"entity × day","time_col":"event_date","join_key":"entity_id","lag_days":2}'],
+ ["tool","● catalog.validate src_activity_velocity"],
+ ["ok","  ✓ metadata only   ✓ no personal-data columns   ✗ compile"],
+ ["w",'  hint: column "event_date" is ambiguous; qualify it with the events alias'],
+ ["ok","  ✓ metadata only   ✓ no personal-data columns   ✓ compile"],
+ ["u","> liftt run --sources new --targets target_A,target_B,target_C"],
+ ["tool","● profile   38 sources  ·  aggregates only"],
+ ["tool","● screen    38 → 9 sources  ·  univariate checks + boosting from baseline scores"],
+ ["dim","  dropped 29 weak sources before any full retrain"],
+ ["tool","● confirm   9 sources × 3 targets × 3 seeds"],
+ ["dim","  parallel read: 8 hash slices · row counts ✓ · population filter on the fly"],
+ ["dim",'  src_activity_velocity  {"target_A":{"dAUC":0.84,"ci":[0.51,1.17],"verdict":"strong"},'],
+ ["dim",'                          "target_B":{"dAUC":0.21,"ci":[0.04,0.39],"verdict":"weak"},'],
+ ["dim",'                          "target_C":{"dAUC":0.06,"ci":[-0.12,0.25],"verdict":"none"}}'],
+ ["bad","  ⚑ guard: feat_last_event_gap_post has rows after the label date → error, source rejected until fixed"],
+ ["bad","  ⚑ guard: feat_status_flag univariate AUC 0.97 ≥ 0.95 → removed as a leak"],
+ ["y","  dashboard → runs/2026-11-24/report.html  ·  ledger: 9 verdicts written"],
+ ["dim","  next run rebuilds only sources whose content changed"],
  ["u","> _"]
 ];
 const cls={dim:"t-dim",u:"t-u",tool:"t-tool",th:"t-th",ok:"t-ok",w:"t-w",bad:"t-bad",y:"t-y"};
@@ -214,34 +214,34 @@ const F=[
  ["target_A",0.84,0.51,1.17,"strong"],
  ["target_B",0.21,0.04,0.39,"weak"],
  ["target_C",0.06,-0.12,0.25,"none"],
- ["target_D",3.90,3.40,4.30,"leak"]
+ ["target_D",-0.31,-0.55,-0.08,"negative"]
 ];
-const lo=-0.5,hi=4.5,pos=x=>((x-lo)/(hi-lo)*100).toFixed(2);
-const vc={strong:"s",weak:"w",none:"n",leak:"l"};
+const lo=-1,hi=1.5,pos=x=>((x-lo)/(hi-lo)*100).toFixed(2);
+const vc={strong:"s",weak:"w",none:"n",negative:"g"};
 document.getElementById("forest").innerHTML=F.map(([n,m,a,b,v])=>`<div class="row"><span class="nm">${n}</span><span class="track" style="background-position:${pos(0)}% 50%"><span class="ci" style="left:${pos(a)}%;width:${(pos(b)-pos(a)).toFixed(2)}%"></span><span class="pt" style="left:${pos(m)}%"></span></span><span class="num lift">${m>0?"+":""}${m.toFixed(2)}</span><span class="v ${vc[v]}">${v}</span></div>`).join("");
 
 const H=[["activity_velocity_30d",0.142],["activity_velocity_90d",0.097],["velocity_ratio_30_90",0.071],["active_days_30d",0.038],["velocity_x_tenure_band",0.022]];
 const mx=H[0][1];
 document.getElementById("shap").innerHTML=H.map(([n,v])=>`<div class="bar"><span class="nm" style="overflow-wrap:anywhere">${n}</span><i style="width:${(v/mx*100).toFixed(1)}%"></i><span class="num">${v.toFixed(3)}</span></div>`).join("");
 
-const L=[["feat_last_event_gap_post","timestamp after label window","leak, excluded"],["activity_velocity_30d","single-feature AUC ceiling (0.61)","pass"],["velocity_ratio_30_90","lift vs. plausibility bound","pass"]];
-document.getElementById("leak").innerHTML=L.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${r[2].startsWith("leak")?'<span class="v l">'+esc(r[2])+'</span>':esc(r[2])}</td></tr>`).join("");
+const L=[["feat_last_event_gap_post","point-in-time cutoff: no rows after the label date","error, source rejected"],["feat_status_flag","single-feature leak: univariate AUC 0.97 ≥ 0.95","leak, removed"],["activity_velocity_30d","single-feature leak: univariate AUC 0.61","pass"]];
+document.getElementById("leak").innerHTML=L.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${r[2]==="pass"?esc(r[2]):'<span class="v l">'+esc(r[2])+'</span>'}</td></tr>`).join("");
 
-/* loop diagram */
+/* run-cycle diagram */
 const s=document.getElementById("loop");
-const st=[["Playbooks","strategy in markdown"],["Analyst agent","reasons, forms hypotheses"],["Data sourcing","guardrailed, self-correcting"],["Benchmark engine","lift, intervals, leakage"],["Ledger + dashboards","every run, queryable"]];
+const st=[["Catalog","LLM drafts from metadata"],["Profile","aggregates only"],["Screen","cheap checks, fast drop"],["Confirm","retrain, ΔAUC ± CI"],["Ledger + dashboards","cached, resumable"]];
 const draw=()=>{
   const W=s.clientWidth,H=s.clientHeight,narrow=W<620;
   const cx=W/2,cy=H/2,rx=narrow?W*0.32:W*0.36,ry=H*0.33;
   const ang=i=>-Math.PI/2+i*2*Math.PI/st.length;
   const P=st.map((_,i)=>[cx+rx*Math.cos(ang(i)),cy+ry*Math.sin(ang(i))]);
   const path=`M ${cx} ${cy-ry} A ${rx} ${ry} 0 1 1 ${cx-0.01} ${cy-ry} Z`;
-  const bw=narrow?118:168,bh=narrow?46:54;
+  const bw=narrow?118:180,bh=narrow?46:54;
   let g=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
   g+=`<path id="route" d="${path}" fill="none" stroke="none"/>`;
-  g+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="${narrow?15:18}" font-weight="600" fill="var(--ink)">on-premise</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="${narrow?13:14}" fill="var(--mute)">closed loop</text>`;
+  g+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="${narrow?15:18}" font-weight="600" fill="var(--ink)">air-gapped</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="${narrow?13:14}" fill="var(--mute)">metadata-only LLM</text>`;
   P.forEach(([x,y],i)=>{
-    const live=i===1;
+    const live=i===3;
     g+=`<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" fill="${live?"#ffe600":"var(--bg)"}" stroke="var(--ink)" stroke-width="1.5"/>`;
     g+=`<text x="${x}" y="${y-(narrow?2:4)}" text-anchor="middle" font-size="${narrow?13:15}" font-weight="600" fill="${live?"#111":"var(--ink)"}" style="${live?"stroke:#ffe600":""}">${st[i][0]}</text>`;
     if(!narrow)g+=`<text x="${x}" y="${y+15}" text-anchor="middle" font-size="13" fill="${live?"#111":"var(--mute)"}" style="${live?"stroke:#ffe600":""}">${st[i][1]}</text>`;
